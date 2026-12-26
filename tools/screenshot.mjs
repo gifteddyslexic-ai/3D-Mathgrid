@@ -4,7 +4,7 @@ import { openApp } from './lib.mjs';
 const zoom = process.argv[2] === 'zoom';
 for (const [w, h, name] of [[390, 844, 'phone'], [1280, 800, 'desktop']]) {
   const { browser, page } = await openApp(w, h);
-  if (zoom && await page.$('.zg-switch button:nth-child(2)')) await page.click('.zg-switch button:nth-child(2)');
+  if (zoom) { await page.click('#mg-gear'); await page.click('#mode-tab-powers'); await page.click('#mg-gear'); }
   await page.waitForTimeout(300);
   await page.screenshot({ path: name + '.png', fullPage: name === 'phone' });
   console.log('saved ' + name + '.png');

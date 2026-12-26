@@ -1,5 +1,5 @@
 /*
- * 3D MathGrid - Zoom view (Powers of 10), inside Place Value.
+ * 3D MathGrid - Powers of Ten mode (the "Zoom" view).
  *
  * Kept in its own file so the main index.html only needs a few small hooks.
  * The Zoom view never changes Build's settings (sliders, Decimals, 9 places,
@@ -376,10 +376,6 @@
     // ------------------------------------------------------------------
     var ui = {};
     var CSS = [
-        '.zg-switch{display:none;margin:0 auto 10px;max-width:520px;height:40px;padding:3px;box-sizing:border-box;border-radius:12px;background:rgba(20,22,44,.9);border:1px solid #2a2c4c;gap:0}',
-        '.zg-switch.zg-show{display:flex}',
-        '.zg-switch button{flex:1;border:0;border-radius:9px;background:transparent;color:#9a9cc0;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}',
-        '.zg-switch button[aria-pressed="true"]{background:#4ecdc4;color:#0a0a1a}',
         'body.zg-on #main-structure-controls,body.zg-on .canvas-tools{display:none!important}',
         '.zg-ui{display:none}',
         'body.zg-on .zg-ui{display:block}',
@@ -434,8 +430,7 @@
         '.zg-wheel-list{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box}',
         '.zg-wheel-list button{display:block;width:100%;height:44px;scroll-snap-align:center;border:0;border-radius:10px;background:transparent;color:#c9cbe8;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}',
         '.zg-wheel-list button.zg-cur{background:#10242a;color:#4ecdc4;font-size:19px}',
-        '#pv-quiz-btn.zg-off{opacity:.35;pointer-events:none}',
-        '@media (max-width:480px){body.zg-on .canvas-container{height:62vh!important}.zg-reel{width:74px}.zg-btn{width:36px}.zg-round{width:34px;height:34px}.zg-scale{width:62px}.zg-title{max-width:none}}',
+        '@media (max-width:480px){.zg-reel{width:74px}.zg-btn{width:36px}.zg-round{width:34px;height:34px}.zg-scale{width:62px}.zg-title{max-width:none}}',
         '@media (prefers-reduced-motion:reduce){.zg-ditem,.zg-reel-list,.zg-pop{transition:none!important}}'
     ].join('\n');
 
@@ -455,18 +450,6 @@
     }
     function buildUI() {
         var style = el('style'); style.textContent = CSS; document.head.appendChild(style);
-
-        // Build / Zoom switch, under the mode tabs (Place Value only).
-        var tabs = document.querySelector('.mode-tabs');
-        ui.sw = el('div', 'zg-switch');
-        ui.sw.setAttribute('role', 'group');
-        ui.sw.setAttribute('aria-label', 'Place Value view');
-        ui.swBuild = el('button', '', 'Build'); ui.swBuild.type = 'button';
-        ui.swZoom = el('button', '', 'Zoom (Powers of 10)'); ui.swZoom.type = 'button';
-        ui.sw.appendChild(ui.swBuild); ui.sw.appendChild(ui.swZoom);
-        if (tabs && tabs.parentNode) tabs.parentNode.insertBefore(ui.sw, tabs.nextSibling);
-        ui.swBuild.addEventListener('click', function () { exit(); });
-        ui.swZoom.addEventListener('click', function () { enter(); });
 
         var canvasBox = document.querySelector('.canvas-container');
 
@@ -712,8 +695,6 @@
         group.visible = true;
         document.body.classList.add('zg-on');
         setSwitch();
-        var q = document.getElementById('pv-quiz-btn');
-        if (q) { q.classList.add('zg-off'); q.setAttribute('aria-disabled', 'true'); q.title = 'Quiz is not available in the Zoom view yet'; }
         // Default viewing angle, the same one Build starts with.
         st.anim = null; st.target = st.e;
         var now = performance.now();
@@ -746,8 +727,6 @@
         H.camera.updateProjectionMatrix();
         viewOff.w = -1;
         if (saved) { H.controls.minDistance = saved.min; H.controls.maxDistance = saved.max; }
-        var q = document.getElementById('pv-quiz-btn');
-        if (q) { q.classList.remove('zg-off'); q.removeAttribute('aria-disabled'); q.title = 'Quiz me: build the target number shown'; }
         closeWheel();
         setSwitch();
         if (!silent) {
@@ -755,12 +734,9 @@
             H.showBuild();
         }
     }
+    // The mode is chosen in the settings menu (menu.js): tell it what changed.
     function setSwitch() {
-        if (!ui.sw) return;
-        var pv = H && H.getMode() === 'placevalue';
-        ui.sw.classList.toggle('zg-show', !!pv);
-        ui.swBuild.setAttribute('aria-pressed', Z.active ? 'false' : 'true');
-        ui.swZoom.setAttribute('aria-pressed', Z.active ? 'true' : 'false');
+        if (window.MathGridMenu) window.MathGridMenu.sync();
     }
 
     // ------------------------------------------------------------------

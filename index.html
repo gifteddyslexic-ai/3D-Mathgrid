@@ -1493,8 +1493,10 @@
                 <p>Type a number into the <b>A</b> row and the <b>B</b> row (hundreds, tens, units - or, with Decimals on, whole numbers and decimals), tap <b>+</b> / <b>&minus;</b> to choose add or subtract, then tap <b>=</b> to start. Pile A is the number you start with and pile B is the amount being added or taken away.</p>
                 <p>Tap <b>&gt;</b> to move one place at a time, starting with the units, or <b>&gt;&gt;</b> to play every step. The answer fills in under the line as each place finishes. Tap <b>&times;</b> to change the numbers.</p>
                 <p>When you subtract more than pile A has, we borrow a ten from the next place. If there is nothing left to borrow, the missing amount shows as faint, translucent shapes in pile A and the answer becomes negative.</p>
-                <p>The <b>Quiz</b> button next to the tab asks you to guess the answer before the demo proves it.</p>
-                <h3>Color Saturation</h3>
+                <p>The <b>Quiz</b> button beside each mode in the &#9881; settings menu asks you to guess the answer before the demo proves it.</p>
+                <h3>Settings (&#9881;)</h3>
+                <p>Choose the mode, spheres or cubes, the colours (<b>Place</b>: a colour per column; <b>Shape</b>: unit, rod and flat keep their colour at every size; <b>Rainbow</b>: a colour per digit) and the options for that mode.</p>
+                <h3>Colour saturation</h3>
                 <p>0 = grayscale, 100 = normal, 200 = vivid.</p>
             </div>
         </div>
@@ -1911,6 +1913,7 @@
             // since a factor above 1 can ask for more saturation than a color has
             // room left to give.
             function adjustedSphereColor(baseHex) {
+                if (window.MathGridColours) baseHex = window.MathGridColours.map(baseHex); // colour scheme (colours.js)
                 const c = new THREE.Color(baseHex);
                 const hsl = { h: 0, s: 0, l: 0 };
                 c.getHSL(hsl);
@@ -1922,12 +1925,14 @@
             // slider chrome, the title gradient) in sync with colorSaturationFactor.
             function applyColorSaturationToCSS() {
                 const root = document.documentElement.style;
+                if (window.MathGridColours) window.MathGridColours.forCss(true);
                 Object.keys(PLACE_BASE_COLOR_HEX).forEach(function(key) {
                     const c = adjustedSphereColor(PLACE_BASE_COLOR_HEX[key]);
                     root.setProperty('--color-' + key, '#' + c.getHexString());
                     root.setProperty('--color-' + key + '-rgb',
                         Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255));
                 });
+                if (window.MathGridColours) window.MathGridColours.forCss(false);
             }
 
             // Disposes and clears every cached per-color sphere material - needed
@@ -2412,6 +2417,7 @@
             }
             const FOCUS_ORDER = ['single', 'rows', 'levels', 'thousandCubes', 'thousandRows', 'thousandLevels', 'megaCubes', 'megaRows', 'megaLevels'];
             function flushColoredInstances() {
+                if (window.MathGridColours) window.MathGridColours.context('build');
                 const shadowsOn = totalSpheres <= SHADOW_INSTANCE_THRESHOLD;
                 colourBounds = new Map();
                 colorBuckets.forEach(recordColourBounds);
@@ -4454,6 +4460,7 @@
             // translucent target outline from renderPileShapePlaceholder()) from
             // the very first one.
             function renderPile(group, state, ghost, anchor, deficit) {
+                if (window.MathGridColours) window.MathGridColours.context(state);
                 clearGroup(group);
                 const buckets = pileBuckets(state, anchor, 0);
 
@@ -6720,6 +6727,25 @@
             initControls();
             try {
                 init();
+                // Colour schemes (colours.js).
+                if (window.MathGridColours) window.MathGridColours.attach({
+                    saturate: function(hex) { return adjustedSphereColor(hex); },
+                    decimal: function() { return decimalMode; },
+                    snapshot: snapshotState,
+                    pileHex: PILE_PLACE_COLOR_HEX,
+                    megaHex: MEGA_HEX,
+                    recolour: function() {
+                        disposeColorMaterialCache();
+                        applyColorSaturationToCSS();
+                        updateColoredSpheres();
+                        if (practiceState) {
+                            renderPile(practicePileAGroup, practiceState.pileA, null, undefined, practiceState.pileADeficit);
+                            renderPile(practicePileBGroup, practiceState.pileB, null, pileBFinalPositionAnchor(practiceState));
+                        } else if (currentMode === 'addsub') {
+                            updateLivePreviewPiles();
+                        }
+                    }
+                });
                 // The Zoom view (Powers of 10) lives in zoom.js; these are the only
                 // parts of this file it uses. It never changes Build's own settings.
                 if (window.MathGridZoom) window.MathGridZoom.attach({
@@ -6761,6 +6787,9 @@
     </script>
     <!-- Zoom view (Powers of 10) inside Place Value -->
     <script src="zoom.js"></script>
+    <!-- Colour schemes, and the logo row + settings menu -->
+    <script src="colours.js"></script>
+    <script src="menu.js"></script>
 </body>
 </html>
 
