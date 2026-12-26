@@ -1490,7 +1490,7 @@
                 <h3>Building the structure</h3>
                 <p>Drag the sliders to build. Scale: Units &rarr; Tens &rarr; Hundreds &rarr; Thousands &rarr; 10K &rarr; 100K &rarr; Million.</p>
                 <h3>Add &amp; Subtract</h3>
-                <p>Type a number into the <b>A</b> row and the <b>B</b> row (hundreds, tens, units - or, with Decimals on, whole numbers and decimals), tap <b>+</b> / <b>&minus;</b> to choose add or subtract, then tap <b>=</b> to start. Pile A is the number you start with and pile B is the amount being added or taken away.</p>
+                <p>Set each digit (drag it up or down like a scroll wheel, or tap it and pick a number) in the <b>A</b> row and the <b>B</b> row (hundreds, tens, units - or, with Decimals on, whole numbers and decimals), tap <b>+</b> / <b>&minus;</b> to choose add or subtract, then tap <b>=</b> to start. Pile A is the number you start with and pile B is the amount being added or taken away.</p>
                 <p>Tap <b>&gt;</b> to move one place at a time, starting with the units, or <b>&gt;&gt;</b> to play every step. The answer fills in under the line as each place finishes. Tap <b>&times;</b> to change the numbers.</p>
                 <p>When you subtract more than pile A has, we borrow a ten from the next place. If there is nothing left to borrow, the missing amount shows as faint, translucent shapes in pile A and the answer becomes negative.</p>
                 <p>The <b>Quiz</b> button beside each mode in the &#9881; settings menu asks you to guess the answer before the demo proves it.</p>
@@ -5284,7 +5284,13 @@
                 practicePileAGroup.visible = true;
                 practicePileBGroup.visible = true;
                 renderPile(practicePileAGroup, pileA);
-                renderPile(practicePileBGroup, pileB);
+                if (selectedOperator === 'sub') { // take away: B is only an outline, to be filled
+                    clearGroup(practicePileBGroup);
+                    renderPileShapePlaceholder(practicePileBTransparentGroup, pileB);
+                    practicePileBTransparentGroup.position.y = practicePileBGroup.position.y;
+                } else {
+                    renderPile(practicePileBGroup, pileB);
+                }
                 document.getElementById('practice-pile-labels').style.display = 'none';
                 glideToPiles(); // follow the numbers as they are typed
             }
@@ -6598,6 +6604,7 @@
                     if (pendingQuizMode) return;
                     leaveDemoToPreview();
                     selectedOperator = selectedOperator === 'add' ? 'sub' : 'add';
+                    updateLivePreviewPiles(); // B goes ghosted for minus, solid for plus
                     renderNumeralPanel();
                 });
                 document.getElementById('numeral-go-btn').addEventListener('click', function() {
@@ -6864,6 +6871,8 @@
     <script src="menu.js"></script>
     <!-- Pulses the next thing to tap in Add & Subtract (see guide.js). -->
     <script src="guide.js"></script>
+    <!-- Scroll wheel for choosing digits in Add & Subtract (see wheel.js). -->
+    <script src="wheel.js"></script>
 </body>
 </html>
 

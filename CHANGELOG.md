@@ -24,6 +24,7 @@ the user can add matching GitHub Releases by hand if wanted.
 - v2.1.0-beta.5 (commit 0900977, 26 Dec 2026): in Add & Subtract the pile being built fills the view (the one being typed; the one the pieces land in; A while it borrows).
 - v2.1.0-beta.6 (commit b3cbec6, 26 Dec 2026): Add & Subtract play buttons much bigger; A, B, +/− and = shown as teal tap boxes.
 - v2.1.0-beta.7 (commit 17edcf7, 26 Dec 2026): Add & Subtract pulses the next thing to tap (`guide.js`); both piles stay in view while pieces move (typing still fills the view with the typed pile).
+- v2.1.0-beta.8 (26 Dec 2026): pile B turns ghosted as soon as minus is chosen; digits are picked with a scroll wheel (`wheel.js`) instead of the phone keyboard.
 
 ## Earlier beta (v2.1.0-beta.1, commit e8d208f, 13 Nov 2026)
 - New: **Zoom (Powers of 10)** view inside Place Value, beside Build (design Option A).
