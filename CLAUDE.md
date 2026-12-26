@@ -15,6 +15,7 @@ History and versions: `CHANGELOG.md`. Design and decisions: the claude.ai Projec
 - `index.html` – the whole app (~6,700 lines, Three.js r128 from cdnjs, one script block, many globals). Edit with small, targeted changes only.
 - `zoom.js` (branch `zoom-3d`) – the Zoom (Powers of 10) view. New features go in **their own file** like this, talking to `index.html` through a small hooks object, so the big file barely changes.
 - `menu.js` – logo row, ⚙ settings menu and screen layout. `colours.js` – the Place / Shape / Rainbow colour schemes. Previews need both too.
+- `guide.js` – the pulse that shows what to tap next in Add & Subtract. Previews need it too.
 - `tools/` – headless test kit (Three.js stand-in, smoke test, screenshots). Draws nothing: it catches script errors and layout problems, not how the 3D looks.
 
 ## Before every commit

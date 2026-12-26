@@ -268,7 +268,7 @@
     }
 
     // textSpace: pixels at the top of the 3D view that the text box covers.
-    window.MathGridMenu = { sync: sync, textSpace: function () { return box && !closed ? 84 : 0; } };
+    window.MathGridMenu = { sync: sync, textSpace: function () { return box && !closed ? 104 : 0; } };
     // index.html starts its app on DOMContentLoaded; build after it has.
     document.addEventListener('DOMContentLoaded', build);
 })();

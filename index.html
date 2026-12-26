@@ -4209,13 +4209,9 @@
             // moves on for the tens flights, and so on.
             let flightZoom = null;
             function zoomToFlight(srcPts, dstPts, srcY, dstY, kind) {
-                // Fill the view with the pile being built: where the pieces land.
-                // (The place-by-place framing below is kept, but switched off.)
-                if (practiceState) {
-                    const landsIn = Math.abs(dstY - practicePileAGroup.position.y) < Math.abs(dstY - practicePileBGroup.position.y) ? 'a' : 'b';
-                    if (landsIn !== practiceFocus) { practiceFocus = landsIn; glideToPiles(); }
-                    return;
-                }
+                // Both piles stay in view while pieces move. (The place-by-place
+                // framing below is kept, but switched off.)
+                if (practiceState) return;
                 try {
                     const pad = (kind === 'piece' || isJoined(kind)) ? BLOCK_SIZE / 2 : blockSpan('x') / 2;
                     const key = practiceState ? practiceState.placeIndex : -1;
@@ -5897,7 +5893,6 @@
                         : solidLeft > 0
                             ? `${label} place: nothing higher is left to borrow from. The ${fmtVal(solidLeft)} still in pile A's lower places stays put for now - each ${noun} pile A can't give is marked as owed with a translucent ${noun} (a negative amount). Click "Next Step" to continue.`
                             : `${label} place: pile A is completely out - B is bigger than A. From here, each ${noun} filled in pile B leaves a translucent ${noun} in pile A (a negative amount). Click "Next Step" to continue.`);
-                    practiceFocus = 'a'; try { glideToPiles(); } catch (e) { /* 3D view not ready */ } // the gap is in A
                     state.animating = false;
                     practiceStepTimer = null;
                     document.getElementById('op-next-btn').disabled = false;
@@ -6242,8 +6237,6 @@
                 document.getElementById('op-next-btn').disabled = true;
                 stopAutoPlay();
                 state.finished = true;
-                // A take-away's answer is what is left in A, so end by showing both.
-                if (state.mode === 'sub') { practiceFocus = null; try { glideToPiles(); } catch (e) { /* 3D view not ready */ } }
                 renderNumeralPanel(); // reveal any places the while-loop above skipped past
                 const deficitTotal = pileTotal(state.pileADeficit);
                 if (deficitTotal > pileTotal(state.pileA)) {
@@ -6869,6 +6862,8 @@
     <!-- Colour schemes, and the logo row + settings menu -->
     <script src="colours.js"></script>
     <script src="menu.js"></script>
+    <!-- Pulses the next thing to tap in Add & Subtract (see guide.js). -->
+    <script src="guide.js"></script>
 </body>
 </html>
 
