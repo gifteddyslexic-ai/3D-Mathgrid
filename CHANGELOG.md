@@ -12,7 +12,15 @@ Every version records the **commit** it describes, so any version can be opened 
 (on GitHub: `github.com/gifteddyslexic-ai/3D-Mathgrid-from-DS/tree/<commit>`). Claude's GitHub connection can't push git tags;
 the user can add matching GitHub Releases by hand if wanted.
 
-## Unreleased – branch `zoom-3d` (v2.1.0-beta.1, commit e8d208f, 13 Nov 2026)
+## Unreleased – branch `zoom-3d` (v2.1.0-beta.2, commit 41540b7, 26 Dec 2026)
+- New: **⚙ settings menu** holding Mode (with Quiz buttons), Spheres / Cubes, colours, the mode's options and colour saturation.
+- New: **Powers of Ten is its own mode** (the Build / Zoom switch is gone; the view itself is unchanged).
+- New: colour schemes **Place / Shape / Rainbow** (`colours.js`).
+- Logo row: mode name under the title; ⚙, (i), bin on the right. Screenshot button hidden (its code is kept).
+- Add & Subtract: number panel and step text at the bottom of the screen. The 3D view fills the freed height.
+- Code: `menu.js`, `colours.js`, small hooks in `index.html`.
+
+## Earlier beta (v2.1.0-beta.1, commit e8d208f, 13 Nov 2026)
 - New: **Zoom (Powers of 10)** view inside Place Value, beside Build (design Option A).
   - Levels a f p n µ m 1 k M G T P E (10⁻¹⁸ to 10¹⁸); unit → rod → flat → cube steps in 3D; the cube becomes the next level's unit with a camera pull-back.
   - Name reel, ⏫ ▲ ▼ ⏬ with ×10 / ÷10 pop-ups, Reset, hideable tap-only zoom scale, readout drum (Prefix / Exponent / Number / Scientific notation / Name, ‹ ›, chooser, All).
