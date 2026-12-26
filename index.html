@@ -4209,9 +4209,13 @@
             // moves on for the tens flights, and so on.
             let flightZoom = null;
             function zoomToFlight(srcPts, dstPts, srcY, dstY, kind) {
-                // Keep both numbers in view while items move. (The place-by-place
-                // framing below is kept, but switched off.)
-                if (practiceState) return;
+                // Fill the view with the pile being built: where the pieces land.
+                // (The place-by-place framing below is kept, but switched off.)
+                if (practiceState) {
+                    const landsIn = Math.abs(dstY - practicePileAGroup.position.y) < Math.abs(dstY - practicePileBGroup.position.y) ? 'a' : 'b';
+                    if (landsIn !== practiceFocus) { practiceFocus = landsIn; glideToPiles(); }
+                    return;
+                }
                 try {
                     const pad = (kind === 'piece' || isJoined(kind)) ? BLOCK_SIZE / 2 : blockSpan('x') / 2;
                     const key = practiceState ? practiceState.placeIndex : -1;
@@ -4705,8 +4709,28 @@
                 const lift = space * distance * tanV; // move the picture down, below the text box
                 return { center: new THREE.Vector3(mid.x + u.x * lift, mid.y + u.y * lift, mid.z + u.z * lift), distance: distance };
             }
+            // Which pile is being built ('a' or 'b') and so fills the view; null = both.
+            let practiceFocus = null;
+            function focusPileBoundingBox(which) {
+                const box = computePilePairBoundingBox();
+                const group = which === 'a' ? practicePileAGroup : practicePileBGroup;
+                const baseY = box.min.y - Math.min(practicePileAGroup.position.y, practicePileBGroup.position.y);
+                let n;
+                if (practiceState) n = which === 'b' ? practiceState.b : practiceState.a + (practiceState.mode === 'add' ? practiceState.b : 0);
+                else n = readOperand(which === 'a' ? 'operand-a' : 'operand-b');
+                let topY = calculatePosition(9, 'y', 0) + BLOCK_SIZE / 2 + SPHERE_RADIUS + slotPos('y', practiceExtents.ey - 1);
+                if (!decimalMode && n <= 999) {
+                    const layers = Math.min(10, Math.floor(n / 100) + 1);
+                    topY = calculatePosition(layers - 1, 'y', 0) + BLOCK_SIZE / 2 + SPHERE_RADIUS;
+                }
+                box.min.y = group.position.y + baseY;
+                box.max.y = group.position.y + topY;
+                if (which === 'b') box.max.x -= deficitShiftX;
+                box.min.x += 1.2; // the letter needs less room close up
+                return box;
+            }
             function glideToPiles() {
-                const framing = practiceFraming(computePilePairBoundingBox());
+                const framing = practiceFraming(practiceFocus ? focusPileBoundingBox(practiceFocus) : computePilePairBoundingBox());
                 autoZoomTargetCenter.copy(framing.center);
                 autoZoomTargetDistance = framing.distance;
                 autoZoomActive = true; autoZoomTargetAngles = null;
@@ -4749,6 +4773,7 @@
             // fit anyway), so the person is free to orbit, pan and zoom with the
             // mouse for the rest of the demo without the camera snapping back.
             function snapCameraToFitPiles() {
+                practiceFocus = null;
                 const framing = practiceFraming(computePilePairBoundingBox(), PRACTICE_CAMERA_VIEW_DIRECTION);
                 camera.position.copy(framing.center).addScaledVector(PRACTICE_CAMERA_VIEW_DIRECTION, framing.distance);
                 camera.updateProjectionMatrix();
@@ -5210,9 +5235,10 @@
             // to frame the items of that place in that pile (the same rule as the
             // Place Value sliders). Digit 0 (nothing to show) frames both piles.
             function focusOnTypedDigit(inputId) {
-                // Show both numbers in full as they are built. (The close-up on the
-                // typed place below is kept, but switched off.)
-                try { glideToPiles(); } catch (e) { /* 3D view not ready */ }
+                // The pile being typed fills the view. (The close-up on the typed
+                // place below is kept, but switched off.)
+                const typed = /^numeral-([ab])-/.exec(inputId);
+                try { if (typed) practiceFocus = typed[1]; glideToPiles(); } catch (e) { /* 3D view not ready */ }
                 return;
                 try {
                     const m = /^numeral-([ab])-([a-z])$/.exec(inputId);
@@ -5871,6 +5897,7 @@
                         : solidLeft > 0
                             ? `${label} place: nothing higher is left to borrow from. The ${fmtVal(solidLeft)} still in pile A's lower places stays put for now - each ${noun} pile A can't give is marked as owed with a translucent ${noun} (a negative amount). Click "Next Step" to continue.`
                             : `${label} place: pile A is completely out - B is bigger than A. From here, each ${noun} filled in pile B leaves a translucent ${noun} in pile A (a negative amount). Click "Next Step" to continue.`);
+                    practiceFocus = 'a'; try { glideToPiles(); } catch (e) { /* 3D view not ready */ } // the gap is in A
                     state.animating = false;
                     practiceStepTimer = null;
                     document.getElementById('op-next-btn').disabled = false;
@@ -6182,6 +6209,7 @@
                 clearTransitionOverlay();
                 clearPartialLanded();
                 flightZoom = null;
+                practiceFocus = null;
                 practiceState = null;
                 const realFlight = PRACTICE_FLIGHT_DURATION_MS, realInterval = PRACTICE_MOVE_INTERVAL_MS;
                 PRACTICE_FLIGHT_DURATION_MS = 1;
@@ -6214,6 +6242,8 @@
                 document.getElementById('op-next-btn').disabled = true;
                 stopAutoPlay();
                 state.finished = true;
+                // A take-away's answer is what is left in A, so end by showing both.
+                if (state.mode === 'sub') { practiceFocus = null; try { glideToPiles(); } catch (e) { /* 3D view not ready */ } }
                 renderNumeralPanel(); // reveal any places the while-loop above skipped past
                 const deficitTotal = pileTotal(state.pileADeficit);
                 if (deficitTotal > pileTotal(state.pileA)) {
