@@ -8,9 +8,11 @@ Version numbers: **MAJOR.MINOR.PATCH**
 - PATCH – fixes and small tweaks
 - `-beta.N` – on a branch, not live yet
 
-Every version gets a git tag (`v2.0.0` …) on the commit it describes, so any version can be opened or restored later.
+Every version records the **commit** it describes, so any version can be opened or restored later
+(on GitHub: `github.com/gifteddyslexic-ai/3D-Mathgrid-from-DS/tree/<commit>`). Claude's GitHub connection can't push git tags;
+the user can add matching GitHub Releases by hand if wanted.
 
-## Unreleased – branch `zoom-3d` (v2.1.0-beta.1, tag `v2.1.0-beta.1`, commit e8d208f, 13 Nov 2026)
+## Unreleased – branch `zoom-3d` (v2.1.0-beta.1, commit e8d208f, 13 Nov 2026)
 - New: **Zoom (Powers of 10)** view inside Place Value, beside Build (design Option A).
   - Levels a f p n µ m 1 k M G T P E (10⁻¹⁸ to 10¹⁸); unit → rod → flat → cube steps in 3D; the cube becomes the next level's unit with a camera pull-back.
   - Name reel, ⏫ ▲ ▼ ⏬ with ×10 / ÷10 pop-ups, Reset, hideable tap-only zoom scale, readout drum (Prefix / Exponent / Number / Scientific notation / Name, ‹ ›, chooser, All).
@@ -19,11 +21,11 @@ Every version gets a git tag (`v2.0.0` …) on the commit it describes, so any v
 - Code: the Zoom view is in its own file `zoom.js`; `index.html` only gained ~35 lines of hooks.
 - Preview (private): https://claude.ai/artifact/VWKWdqLtjothppG9J4VfjE
 
-## v2.0.0 – 13 Nov 2026 (tag `v2.0.0`, commit 07ce8d4) – live
+## v2.0.0 – 13 Nov 2026 (commit 07ce8d4) – live
 - Replaced `index.html` with the user's latest app (previously only on their computer as `3D_mathgrid.html`):
   sphere/cube toggle, Decimals (whole block, tenth slabs, hundredth rods), nine places with 1K/10K/100K blocks and a million block,
   merge animations (pieces → rod → slab → solid whole), zoom-to-place.
-- Added `tools/` test kit, `CLAUDE.md` and this changelog (26 Dec 2026; no change to the app itself).
+- 26 Dec 2026 (commit 2e6da8c): added `tools/` test kit, `CLAUDE.md` and this changelog – no change to the app itself.
 
-## v1.0.0 – before 13 Nov 2026 (tag `v1.0.0`, commit ac6ca2a)
+## v1.0.0 – before 13 Nov 2026 (commit ac6ca2a)
 - Place Value (six columns, spheres only) and Add & Subtract modes, each with a Quiz.

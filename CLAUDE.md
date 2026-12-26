@@ -20,7 +20,7 @@ History and versions: `CHANGELOG.md`. Design and decisions: the claude.ai Projec
 1. `node --check zoom.js` (and any new .js file).
 2. `node tools/smoke-test.mjs` → must end with `OK: no script errors`.
 3. `node tools/screenshot.mjs zoom` and look at `phone.png` / `desktop.png` if the layout changed (delete the PNGs after; don't commit them).
-4. Add a line to `CHANGELOG.md` and bump the version (see its header). Tag releases: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. Add a line to `CHANGELOG.md` with the new version and the commit (see its header). Git tags can't be pushed from Claude's connection – record the commit instead.
 5. Push with `git -c push.negotiate=true push`.
 
 ## Manual checklist (on a real phone, before merging to main)
