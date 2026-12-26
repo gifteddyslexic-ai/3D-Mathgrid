@@ -19,6 +19,7 @@ the user can add matching GitHub Releases by hand if wanted.
 - Logo row: mode name under the title; ⚙, (i), bin on the right. Screenshot button hidden (its code is kept).
 - Add & Subtract: number panel and step text at the bottom of the screen. The 3D view fills the freed height.
 - Code: `menu.js`, `colours.js`, small hooks in `index.html`.
+- Phones: logo row moved lower so it is not hidden at the top of the screen (v2.1.0-beta.3, 26 Dec 2026).
 
 ## Earlier beta (v2.1.0-beta.1, commit e8d208f, 13 Nov 2026)
 - New: **Zoom (Powers of 10)** view inside Place Value, beside Build (design Option A).

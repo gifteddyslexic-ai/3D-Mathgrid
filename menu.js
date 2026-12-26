@@ -66,7 +66,9 @@
         '#practice-panel .numeral-row-tag{margin:0 8px 0 0;flex:0 0 1em}',
         '#practice-panel #operation-caption{font-size:.8rem;font-weight:400;margin-top:8px;text-align:center}',
         '#practice-panel .info-pill{position:absolute;right:8px;top:8px;margin:0;z-index:2}',
-        '#practice-panel .numeral-mode-row:empty{display:none}'
+        '#practice-panel .numeral-mode-row:empty{display:none}',
+        // Phones: start the logo row lower, clear of the status bar and any app buttons over the top.
+        '@media (max-width:480px){.container{padding-top:calc(48px + env(safe-area-inset-top,0px))}.mg-menu{top:calc(100px + env(safe-area-inset-top,0px));max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px)}}'
     ].join('\n');
 
     var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.600 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
