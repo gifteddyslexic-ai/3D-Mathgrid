@@ -20,6 +20,7 @@ the user can add matching GitHub Releases by hand if wanted.
 - Add & Subtract: number panel and step text at the bottom of the screen. The 3D view fills the freed height.
 - Code: `menu.js`, `colours.js`, small hooks in `index.html`.
 - Phones: logo row moved lower so it is not hidden at the top of the screen (v2.1.0-beta.3, commit 966894d, 26 Dec 2026).
+- v2.1.0-beta.4 (26 Dec 2026): logo row back where it was; Add & Subtract text in a closable box over the 3D view; camera keeps both numbers in view, as typed and while they move (the old close-ups on one place are kept in the code, switched off).
 
 ## Earlier beta (v2.1.0-beta.1, commit e8d208f, 13 Nov 2026)
 - New: **Zoom (Powers of 10)** view inside Place Value, beside Build (design Option A).

@@ -3472,11 +3472,8 @@
                     // use their own tighter margin - fit to those instead, or a resize
                     // (rotating the phone, the layout settling) would re-target the
                     // wrong/empty structure and leave the demo piles off-screen.
-                    if (typeof practiceState !== 'undefined' && practiceState) {
-                        const framing = computeFitFraming(computePilePairBoundingBox(), PRACTICE_FIT_MARGIN);
-                        autoZoomTargetCenter.copy(framing.center);
-                        autoZoomTargetDistance = framing.distance;
-                        autoZoomActive = true; autoZoomTargetAngles = null;
+                    if ((typeof practiceState !== 'undefined' && practiceState) || (typeof currentMode !== 'undefined' && currentMode === 'addsub')) {
+                        glideToPiles();
                     } else {
                         triggerAutoZoom();
                     }
@@ -4212,6 +4209,9 @@
             // moves on for the tens flights, and so on.
             let flightZoom = null;
             function zoomToFlight(srcPts, dstPts, srcY, dstY, kind) {
+                // Keep both numbers in view while items move. (The place-by-place
+                // framing below is kept, but switched off.)
+                if (practiceState) return;
                 try {
                     const pad = (kind === 'piece' || isJoined(kind)) ? BLOCK_SIZE / 2 : blockSpan('x') / 2;
                     const key = practiceState ? practiceState.placeIndex : -1;
@@ -4669,9 +4669,47 @@
                     const sl = slotsFor(n);
                     ex = Math.max(ex, sl.ex); ez = Math.max(ez, sl.ez); ey = Math.max(ey, sl.ey);
                 });
-                practiceExtents = { ex: ex, ez: ez, ey: ey };
+                practiceExtents = { ex: ex, ez: ez, ey: ey, top: mode === 'add' ? b : a };
                 deficitShiftX = (mode === 'sub' && b > a) ? slotPos('x', ex) : 0;
                 practicePileStackOffset = computePileHeight() + slotPos('y', ey - 1) + practiceStackGap;
+            }
+
+            // Camera framing for Add & Subtract: the closest distance at which every
+            // corner of the box is still on screen, leaving room for the text box.
+            function practiceFraming(box, direction) {
+                const dir = direction || { x: camera.position.x - controls.target.x, y: camera.position.y - controls.target.y, z: camera.position.z - controls.target.z };
+                const len = Math.hypot(dir.x, dir.y, dir.z) || 1;
+                const b = { x: dir.x / len, y: dir.y / len, z: dir.z / len }; // towards the camera
+                const h = Math.hypot(b.x, b.z) || 1;
+                const r = { x: b.z / h, y: 0, z: -b.x / h };                    // screen right
+                const u = { x: -b.x * b.y / h, y: h, z: -b.y * b.z / h };        // screen up
+                const view = document.querySelector('.canvas-container');
+                const height = (view && view.clientHeight) || 1;
+                const space = window.MathGridMenu ? Math.min(window.MathGridMenu.textSpace() / height, 0.4) : 0;
+                const tanV = Math.tan(camera.fov * Math.PI / 360);
+                const tanH = tanV * (camera.aspect || 1);
+                const mid = { x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2, z: (box.min.z + box.max.z) / 2 };
+                let distance = 0;
+                [box.min.x, box.max.x].forEach(function(x) {
+                    [box.min.y, box.max.y].forEach(function(y) {
+                        [box.min.z, box.max.z].forEach(function(z) {
+                            const px = x - mid.x, py = y - mid.y, pz = z - mid.z;
+                            const right = Math.abs(px * r.x + pz * r.z);
+                            const up = Math.abs(px * u.x + py * u.y + pz * u.z);
+                            const near = px * b.x + py * b.y + pz * b.z;
+                            distance = Math.max(distance, near + 1.08 * Math.max(right / tanH, up / (tanV * (1 - space))));
+                        });
+                    });
+                });
+                distance = Math.min(Math.max(distance, controls.minDistance), controls.maxDistance);
+                const lift = space * distance * tanV; // move the picture down, below the text box
+                return { center: new THREE.Vector3(mid.x + u.x * lift, mid.y + u.y * lift, mid.z + u.z * lift), distance: distance };
+            }
+            function glideToPiles() {
+                const framing = practiceFraming(computePilePairBoundingBox());
+                autoZoomTargetCenter.copy(framing.center);
+                autoZoomTargetDistance = framing.distance;
+                autoZoomActive = true; autoZoomTargetAngles = null;
             }
 
             function computePilePairBoundingBox() {
@@ -4679,7 +4717,7 @@
                 const localStartY = calculatePosition(0, 'y', 0) + BLOCK_SIZE / 2 - SPHERE_RADIUS;
                 const localStartZ = calculatePosition(0, 'z', 0) + BLOCK_SIZE / 2 - SPHERE_RADIUS;
                 const localEndX = calculatePosition(9, 'x', 0) + BLOCK_SIZE / 2 + SPHERE_RADIUS + slotPos('x', practiceExtents.ex - 1) + deficitShiftX;
-                const localEndY = calculatePosition(9, 'y', 0) + BLOCK_SIZE / 2 + SPHERE_RADIUS + slotPos('y', practiceExtents.ey - 1);
+                let localEndY = calculatePosition(9, 'y', 0) + BLOCK_SIZE / 2 + SPHERE_RADIUS + slotPos('y', practiceExtents.ey - 1);
                 const localEndZ = calculatePosition(9, 'z', 0) + BLOCK_SIZE / 2 + SPHERE_RADIUS + slotPos('z', practiceExtents.ez - 1);
 
                 // Don't assume which group sits on top - just take the outermost
@@ -4687,9 +4725,15 @@
                 const minGroupY = Math.min(practicePileAGroup.position.y, practicePileBGroup.position.y);
                 const maxGroupY = Math.max(practicePileAGroup.position.y, practicePileBGroup.position.y);
 
+                let topEndY = localEndY;
+                if (!decimalMode && practiceExtents.top <= 999) {
+                    const layers = Math.min(10, Math.floor(practiceExtents.top / 100) + 1);
+                    topEndY = calculatePosition(layers - 1, 'y', 0) + BLOCK_SIZE / 2 + SPHERE_RADIUS;
+                }
+
                 return {
                     min: new THREE.Vector3(localStartX - 2.4, minGroupY + localStartY, localStartZ),
-                    max: new THREE.Vector3(localEndX, maxGroupY + localEndY, localEndZ)
+                    max: new THREE.Vector3(localEndX, Math.max(maxGroupY + topEndY, minGroupY + localEndY), localEndZ)
                 };
             }
 
@@ -4705,7 +4749,7 @@
             // fit anyway), so the person is free to orbit, pan and zoom with the
             // mouse for the rest of the demo without the camera snapping back.
             function snapCameraToFitPiles() {
-                const framing = computeFitFraming(computePilePairBoundingBox(), PRACTICE_FIT_MARGIN);
+                const framing = practiceFraming(computePilePairBoundingBox(), PRACTICE_CAMERA_VIEW_DIRECTION);
                 camera.position.copy(framing.center).addScaledVector(PRACTICE_CAMERA_VIEW_DIRECTION, framing.distance);
                 camera.updateProjectionMatrix();
                 controls.target.copy(framing.center);
@@ -5166,6 +5210,10 @@
             // to frame the items of that place in that pile (the same rule as the
             // Place Value sliders). Digit 0 (nothing to show) frames both piles.
             function focusOnTypedDigit(inputId) {
+                // Show both numbers in full as they are built. (The close-up on the
+                // typed place below is kept, but switched off.)
+                try { glideToPiles(); } catch (e) { /* 3D view not ready */ }
+                return;
                 try {
                     const m = /^numeral-([ab])-([a-z])$/.exec(inputId);
                     if (!m) return;
@@ -5216,6 +5264,7 @@
                 renderPile(practicePileAGroup, pileA);
                 renderPile(practicePileBGroup, pileB);
                 document.getElementById('practice-pile-labels').style.display = 'none';
+                glideToPiles(); // follow the numbers as they are typed
             }
 
             // Hides the main slider-driven structure/grid and reveals the two piles.

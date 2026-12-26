@@ -64,11 +64,18 @@
         '#practice-panel .practice-numeral-panel{position:static;margin:0 auto;width:260px;max-width:100%;background:none;border:0;box-shadow:none;padding:0}',
         '#practice-panel .numeral-row,#practice-panel .numeral-playback-row{justify-content:center}',
         '#practice-panel .numeral-row-tag{margin:0 8px 0 0;flex:0 0 1em}',
-        '#practice-panel #operation-caption{font-size:.8rem;font-weight:400;margin-top:8px;text-align:center}',
+        // Add & Subtract text: a box in front of the 3D view, so it takes no screen space of its own.
+        '.mg-box{display:none;position:absolute;left:8px;right:8px;top:8px;z-index:20;max-width:460px;margin:0 auto;background:rgba(18,19,42,.9);border:1px solid rgba(78,205,196,.55);border-radius:12px;padding:7px 34px 7px 10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}',
+        '.mg-box.mg-open{display:block}',
+        '.mg-box-text{max-height:64px;overflow-y:auto;text-align:center}',
+        '.mg-box #operation-caption{font-size:.76rem;line-height:1.35;font-weight:400;margin:0;padding:0;background:none;color:#e6e7f5}',
+        '.mg-box #quiz-feedback{margin:0 0 4px}',
+        '.mg-box-x,.mg-box-chip{border:0;cursor:pointer;font-family:inherit;color:#4ecdc4}',
+        '.mg-box-x{position:absolute;right:2px;top:2px;width:30px;height:30px;background:transparent;font-size:1.2rem}',
+        '.mg-box-chip{display:none;position:absolute;left:8px;top:8px;z-index:20;min-height:30px;padding:0 10px;border-radius:15px;background:rgba(18,19,42,.9);border:1px solid rgba(78,205,196,.55);font-size:.75rem}',
+        '.mg-box-chip.mg-open{display:block}',
         '#practice-panel .info-pill{position:absolute;right:8px;top:8px;margin:0;z-index:2}',
-        '#practice-panel .numeral-mode-row:empty{display:none}',
-        // Phones: start the logo row lower, clear of the status bar and any app buttons over the top.
-        '@media (max-width:480px){.container{padding-top:calc(48px + env(safe-area-inset-top,0px))}.mg-menu{top:calc(100px + env(safe-area-inset-top,0px));max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px)}}'
+        '#practice-panel .numeral-mode-row:empty{display:none}'
     ].join('\n');
 
     var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.600 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
@@ -214,8 +221,7 @@
         // Add & Subtract: number panel at the bottom, its instructions inside it.
         var panel = $('#practice-numeral-panel'), practice = $('#practice-panel');
         practice.insertBefore(panel, practice.firstChild);
-        panel.appendChild($('#quiz-feedback'));
-        panel.appendChild($('#operation-caption'));
+        textBox($('.canvas-container'), practice);
 
         // Keep the 3D picture the right size when the panels around it change.
         if (window.ResizeObserver) {
@@ -224,7 +230,34 @@
         sync();
     }
 
-    window.MathGridMenu = { sync: sync };
+    // The Add & Subtract step text, in a box on top of the 3D view. Closing it
+    // leaves a small "Show text" button; it stays closed until reopened.
+    var box, chip, closed = false;
+    function textBox(view, practice) {
+        box = el('div', 'mg-box');
+        var x = el('button', 'mg-box-x'), body = el('div', 'mg-box-text');
+        x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Hide text');
+        body.appendChild($('#quiz-feedback'));
+        body.appendChild($('#operation-caption'));
+        body.setAttribute('aria-live', 'polite');
+        box.appendChild(x); box.appendChild(body);
+        chip = el('button', 'mg-box-chip');
+        chip.type = 'button'; chip.textContent = 'Show text';
+        view.appendChild(box); view.appendChild(chip);
+        function show() {
+            var on = practice.style.display !== 'none';
+            box.classList.toggle('mg-open', on && !closed);
+            chip.classList.toggle('mg-open', on && closed);
+        }
+        function set(v) { closed = v; show(); window.dispatchEvent(new Event('resize')); }
+        x.addEventListener('click', function () { set(true); });
+        chip.addEventListener('click', function () { set(false); });
+        if (window.MutationObserver) new MutationObserver(show).observe(practice, { attributes: true, attributeFilter: ['style'] });
+        show();
+    }
+
+    // textSpace: pixels at the top of the 3D view that the text box covers.
+    window.MathGridMenu = { sync: sync, textSpace: function () { return box && !closed ? 84 : 0; } };
     // index.html starts its app on DOMContentLoaded; build after it has.
     document.addEventListener('DOMContentLoaded', build);
 })();
