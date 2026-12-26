@@ -22,6 +22,7 @@ the user can add matching GitHub Releases by hand if wanted.
 - Phones: logo row moved lower so it is not hidden at the top of the screen (v2.1.0-beta.3, commit 966894d, 26 Dec 2026).
 - v2.1.0-beta.4 (commit 31c1466, 26 Dec 2026): logo row back where it was; Add & Subtract text in a closable box over the 3D view; camera keeps both numbers in view, as typed and while they move (the old close-ups on one place are kept in the code, switched off).
 - v2.1.0-beta.5 (commit 0900977, 26 Dec 2026): in Add & Subtract the pile being built fills the view (the one being typed; the one the pieces land in; A while it borrows).
+- v2.1.0-beta.6 (26 Dec 2026): Add & Subtract play buttons much bigger; A, B, +/− and = shown as teal tap boxes.
 
 ## Earlier beta (v2.1.0-beta.1, commit e8d208f, 13 Nov 2026)
 - New: **Zoom (Powers of 10)** view inside Place Value, beside Build (design Option A).
